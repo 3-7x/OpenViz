@@ -38,29 +38,29 @@ local CHARS =
      [[@$^&*()-_=+[]{};:'",.<>/?\|`~]]
 
 local function c(v)
-	local Frame = v:WaitForChild("Frame")
+  local Frame = v:WaitForChild("Frame")
 
-	if Frame:FindFirstChild("Cloose") then
-		return
-	end
+  if Frame:FindFirstChild("Cloose") then
+    return
+  end
 
-	local p = Instance.new("TextButton", Frame)
-	p.Name = "Cloose"
-	p.AnchorPoint = Vector2.new(0.5, 0.5)
-	p.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-	p.BackgroundTransparency = 0.3
-	p.BorderColor3 = Color3.fromRGB(255, 0, 0)
-	p.Position = UDim2.new(0.96, 0, 0.055, 0)
-	p.Size = UDim2.new(0.07, 0, 0.12, 0)
-	p.Text = "X"
-	p.TextColor3 = Color3.fromRGB(255, 225, 228)
-	p.TextScaled = true
-	p.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-	p.Active = true
+  local p = Instance.new("TextButton", Frame)
+  p.Name = "Cloose"
+  p.AnchorPoint = Vector2.new(0.5, 0.5)
+  p.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+  p.BackgroundTransparency = 0.3
+  p.BorderColor3 = Color3.fromRGB(255, 0, 0)
+  p.Position = UDim2.new(0.96, 0, 0.055, 0)
+  p.Size = UDim2.new(0.07, 0, 0.12, 0)
+  p.Text = "X"
+  p.TextColor3 = Color3.fromRGB(255, 225, 228)
+  p.TextScaled = true
+  p.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+  p.Active = true
 
-	p.Activated:Connect(function()
-		PlayerGui:FindFirstChild("ChooseSongGui"):Destroy()
-	end)
+  p.Activated:Connect(function()
+    PlayerGui:FindFirstChild("ChooseSongGui"):Destroy()
+  end)
 end 
 
 local Existing = PlayerGui:FindFirstChild("ChooseSongGui")
@@ -68,7 +68,7 @@ local Existing = PlayerGui:FindFirstChild("ChooseSongGui")
 end
 
 PlayerGui.ChildAdded:Connect(function(Child)
-	if Child.Name == "ChooseSongGui" then c(Child)
+  if Child.Name == "ChooseSongGui" then c(Child)
 end end)
 
 local _x = [==[
@@ -224,62 +224,39 @@ local boomDistortion = 0
 local boomTPos = 0
 
 local placeId = game.PlaceId
-local gameConfigs = {
+local gameConfigs = { -- hi
     [6116002492] = {
-        fire = function(payload, raw)
+        fire = function(payload)
             pcall(function()
                 game:GetService("ReplicatedStorage"):WaitForChild("Events"):WaitForChild("BoomboxRemote")
                     :FireServer("PlaySong", payload, boomPitch, boomTPos, boomDistortion)
             end)
         end,
     },
-    [94627146701095] = {
-        fire = function(payload, raw)
-            pcall(function()
-                local args = {"PlaySong", "Gamepass", payload, {Pitch = boomPitch, TimePos = boomTPos, Distortion = boomDistortion}}
-                player.Character:WaitForChild("Boombox"):WaitForChild("Remote"):FireServer(unpack(args))
-            end)
-        end,
-    },
-    [16658586976] = {
-    fire = function(payload, raw)
-        pcall(function()
-            local selfchar = player.Character
-            local remotes = {}
-            for _, a in pairs(selfchar:GetDescendants()) do
-                if a:IsA("RemoteFunction") then
-                    remotes[#remotes + 1] = a
-                end
-            end
-            local random = math.random(100,500)
-            local ant = "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n" .. string.rep(" ",300) .. "+" .. string.rep("0",random) .. raw
-            for i = 1, #remotes do
-                task.spawn(remotes[i].InvokeServer, remotes[i], "PlayAudio", ant, boomPitch, boomTPos, boomDistortion)
-            end
-        end)
-    end,
-},
     [5484617659] = {
-        fire = function(payload, raw)
+        fire = function(payload)
             pcall(function()
-                player.Character:WaitForChild("BoomBoxnew2"):WaitForChild("Remote"):FireServer("PlaySong", tonumber(raw))
+                 local r = game.Players.LocalPlayer.Character.BoomBoxV3.Remote
+                 r:FireServer("PlaySong",{id = payload,startTime = boomTPos,speed = boomPitch})
+                 task.wait(0.6)
+                 r:FireServer("SetStartTime",boomTPos)
             end)
         end,
     },
     [71227808846786] = {
-        fire = function(payload, raw)
+        fire = function(payload)
             pcall(function()
                 player.Character:WaitForChild("BoomBox"):WaitForChild("Remote")
-                    :FireServer("PlaySong", tonumber(raw), boomPitch, boomTPos, 1)
+                    :FireServer("PlaySong", payload, boomPitch, boomTPos, 1)
             end)
         end,
     },
 }
 
-local function fireBoombox(payload, raw)
+local function fireBoombox(payload)
     local cfg = gameConfigs[placeId]
     if cfg then
-        cfg.fire(payload, raw)
+        cfg.fire(payload)
     else
         pcall(function()
             game.ReplicatedStorage.Events.BoomboxRemote:FireServer("PlaySong", payload)
@@ -497,7 +474,7 @@ local function trackTool(tool)
     targetPart.Transparency = visualizerDebug and 0.3 or 1
     targetPart.Anchored = true
 
-	targetPart.Color = Color3.fromRGB(128,19,54)
+  targetPart.Color = Color3.fromRGB(128,19,54)
     targetPart.CanCollide = false
     targetPart.CanQuery = false 
     targetPart.CanTouch = false
@@ -1282,7 +1259,7 @@ Tabs.Visualizer:CreateInput("AudioInput", {
             local str = tostring(audioId)
             local payload = antiLogEnabled and generatePayload(str, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or str
             if player.Character then
-                fireBoombox(payload, str)
+                fireBoombox(payload)
             end
         end
     end
@@ -1295,7 +1272,7 @@ Tabs.Visualizer:CreateButton{
         if not char then return end
         local idStr = tostring(audioId)
         local payload = antiLogEnabled and generatePayload(idStr, fakeID, customMessage, showArt, showCredits, antilogScale, antilogMode) or idStr
-        fireBoombox(payload, idStr)
+        fireBoombox(payload)
     end
 }
 
@@ -1313,7 +1290,7 @@ Tabs.Visualizer:CreateButton{
             end
         end
         task.wait(0.2)
-        fireBoombox(payload, idStr)
+        fireBoombox(payload)
     end
 }
 
@@ -1483,7 +1460,7 @@ Tabs.Playlist:CreateButton{
             end
         end
         task.wait(0.2)
-        fireBoombox(payload, idStr)
+        fireBoombox(payload)
         Library:Notify{ Title = "Playlist", Content = "Playing ID: " .. idStr, Duration = 3 }
     end
 }
@@ -1541,87 +1518,82 @@ Tabs.Visualizer:CreateInput("DupeAmtInput", {
 })
 
 Tabs.Visualizer:CreateButton{
-    Title = "Start Dupe", Callback = function()
+    Title = "Start Dupe",
+    Callback = function()
         task.spawn(function()
             dupeCancelled = false
-            local me = game.Players.LocalPlayer
+            local me    = game.Players.LocalPlayer
             local count = 0
-            local initialChar = me.Character or me.CharacterAdded:Wait()
-            local hrcf = initialChar:WaitForChild("HumanoidRootPart").CFrame
-            local oldgrav = workspace.Gravity
 
-            local respawnWait = math.max(0, (Players.RespawnTime or 5) - 0.25)
+            local initialChar = me.Character or me.CharacterAdded:Wait()
+            local hrcf        = initialChar:WaitForChild("HumanoidRootPart").CFrame
+            local oldgrav     = workspace.Gravity
 
             while count < dupeTargetAmount and not dupeCancelled do
-                local ch  = me.Character or me.CharacterAdded:Wait()
-                local hum = ch:WaitForChild("Humanoid")
+                local ch = me.Character
+                if not ch or not ch.Parent then
+                    ch = me.CharacterAdded:Wait()
+                end
+                local hum = ch:WaitForChild("Humanoid", 5)
+                if not hum then break end
+                if dupeCancelled then break end
 
-                if placeId == 16658586976 then
-                    task.wait(0.6)
-                    for _, v in pairs(me.Character:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = me.Backpack end
+                for _, j in ipairs(workspace:GetChildren()) do
+                    if j:IsA("Tool") then
+                        pcall(hum.EquipTool, hum, j)
                     end
-                    task.wait()
-                    hum.Health = 0
+                end
 
-                    task.wait(respawnWait)
+                local hrp = ch:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.CFrame = CFrame.new(0, 8000, 0)
+                end
+                workspace.Gravity = 0
+                task.wait(0.7)
+                if dupeCancelled then break end
 
-                    local newCh = me.Character or me.CharacterAdded:Wait()
-                    local newHum = newCh:WaitForChild("Humanoid")
-                    for _, v in pairs(me.Backpack:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = newCh end
-                    end
-                    task.wait(0.05)
-                    for _, v in pairs(newCh:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = workspace end
-                    end
-
-                    me.CharacterAdded:Wait()
-                    task.wait(0.1)
-                    local finalCh  = me.Character or me.CharacterAdded:Wait()
-                    local finalHum = finalCh:WaitForChild("Humanoid")
-                    for _, j in pairs(workspace:GetChildren()) do
-                        if j:IsA("Tool") then finalHum:EquipTool(j) end
-                    end
-
-                else
-                    for _, j in pairs(workspace:GetChildren()) do
-                        if j:IsA("Tool") then hum:EquipTool(j) end
-                    end
-                    ch:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(0, 8000, 0)
-                    workspace.Gravity = 0
-                    task.wait(0.7)
-                    for _, v in pairs(me.Backpack:GetChildren()) do
+                local backpack = me:FindFirstChildOfClass("Backpack")
+                if backpack then
+                    for _, v in ipairs(backpack:GetChildren()) do
                         if v:IsA("Tool") then v.Parent = ch end
                     end
-                    task.wait(0.1954)
-                    for _, v in pairs(ch:GetChildren()) do
-                        if v:IsA("Tool") then v.Parent = workspace end
-                    end
-                    task.wait(0.2)
-                    hum.Health = 0
-                    me.CharacterAdded:Wait()
+                end
+                task.wait(0.1954)
+                if dupeCancelled then break end
+
+                for _, v in ipairs(ch:GetChildren()) do
+                    if v:IsA("Tool") then v.Parent = workspace end
+                end
+                task.wait(0.2)
+
+                hum.Health = 0
+
+                local deadline = os.clock() + 15
+                while me.Character == ch and os.clock() < deadline do
                     task.wait(0.1)
                 end
+                task.wait(0.1)
 
                 count = count + 1
             end
+
             local finalChar = me.Character or me.CharacterAdded:Wait()
-            local finalHum = finalChar:WaitForChild("Humanoid")
-            finalChar:WaitForChild("HumanoidRootPart").CFrame = hrcf
+            local finalHum  = finalChar:WaitForChild("Humanoid")
+            local finalHrp  = finalChar:WaitForChild("HumanoidRootPart")
+            finalHrp.CFrame = hrcf
             workspace.Gravity = oldgrav
 
-             if dupeCancelled then
+            if dupeCancelled then
                 print("dupe cancelled btw")
             else
                 print("yo dupe donezo brah :heart:")
             end
-                          
-              task.wait(0.1954)
-            for _, j in pairs(workspace:GetChildren()) do
+
+            task.wait(0.1954)
+            for _, j in ipairs(workspace:GetChildren()) do
                 if j:IsA("Tool") then
-                    finalHum:EquipTool(j)
-        task.wait()
+                    pcall(finalHum.EquipTool, finalHum, j)
+                    task.wait()
                 end
             end
         end)
@@ -1643,8 +1615,8 @@ Tabs.Visualizer:CreateButton{
             local hrp = player.Character.HumanoidRootPart
             oldPos = hrp.CFrame
             hrp.CFrame = oldPos + Vector3.new(0, 5000, 0)
-			local grav = workspace.Gravity
-			workspace.Gravity=0
+      local grav = workspace.Gravity
+      workspace.Gravity=0
             task.wait(0.2)
             
             local backpack = player:FindFirstChild("Backpack")
@@ -1662,7 +1634,7 @@ Tabs.Visualizer:CreateButton{
                     end
                     task.wait(0.05)
                 until (player.Character:FindFirstChildWhichIsA("Tool") == nil) or tick() > timeout
-				workspace.Gravity = grav
+        workspace.Gravity = grav
             end
         end
 
@@ -2580,7 +2552,7 @@ pcall(function()
         Library:Notify{ Title = "OpenViz", Content = "Game: " .. gameName .. " isnt supported but may work!", Duration = 5 }
     end
     
-    local last = "15.11.2026 Kinda big update, antilog/vis.."
+    local last = "25.11.2026 Fixed old game configs"
     Library:Notify{ Title = "OpenViz", Content = "Last update: " .. last, Duration = 5 }
 end)
 
